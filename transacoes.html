@@ -15,6 +15,37 @@
             font-weight: 500;
         }
         .transaction-list-container { max-height: 50vh; }
+        
+        /* NOVO: Cores de fundo para diferentes tipos de transação */
+        .transaction-type-receita {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border-left: 4px solid #16a34a;
+        }
+        .transaction-type-despesa {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            border-left: 4px solid #dc2626;
+        }
+        .transaction-type-cartao {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border-left: 4px solid #2563eb;
+        }
+        
+        /* NOVO: Estilo para transações fixas */
+        .fixed-transaction {
+            position: relative;
+        }
+        .fixed-transaction::after {
+            content: "FIXA";
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #f59e0b;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
     </style>
 </head>
 <body class="bg-gray-100 min-h-screen">
@@ -65,7 +96,7 @@
     <!-- Conteúdo Principal -->
     <main class="container mx-auto px-4 py-6">
         <!-- Formulário de Transação -->
-        <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+        <div id="form-container" class="transaction-type-receita rounded-xl shadow-md p-6 mb-6 transition-all duration-300">
             <h2 class="text-lg font-semibold mb-4">Nova Transação</h2>
             
             <form id="form-transaction" class="space-y-4">
@@ -74,15 +105,15 @@
                     <span class="block text-sm font-medium text-gray-700 mb-2">Tipo</span>
                     <div class="grid grid-cols-3 gap-2">
                         <input type="radio" id="type-receita" name="type" value="receita" class="hidden form-radio" checked>
-                        <label for="type-receita" class="block text-center py-2 px-3 rounded-md border border-gray-300 cursor-pointer text-sm text-green-700">
+                        <label for="type-receita" class="block text-center py-2 px-3 rounded-md border border-gray-300 cursor-pointer text-sm text-green-700 bg-green-50">
                             Receita
                         </label>
                         <input type="radio" id="type-despesa" name="type" value="despesa" class="hidden form-radio">
-                        <label for="type-despesa" class="block text-center py-2 px-3 rounded-md border border-gray-300 cursor-pointer text-sm text-red-700">
+                        <label for="type-despesa" class="block text-center py-2 px-3 rounded-md border border-gray-300 cursor-pointer text-sm text-red-700 bg-red-50">
                             Despesa
                         </label>
                         <input type="radio" id="type-cartao" name="type" value="cartao" class="hidden form-radio">
-                        <label for="type-cartao" class="block text-center py-2 px-3 rounded-md border border-gray-300 cursor-pointer text-sm text-blue-700">
+                        <label for="type-cartao" class="block text-center py-2 px-3 rounded-md border border-gray-300 cursor-pointer text-sm text-blue-700 bg-blue-50">
                             Cartão
                         </label>
                     </div>
@@ -95,10 +126,16 @@
                 </div>
                 
                 <!-- Valor, Data e Parcelas -->
-                <div class="grid grid-cols-3 gap-3">
-                    <div>
-                        <label for="amount" class="block text-sm font-medium text-gray-700 mb-1">Valor (R$)</label>
-                        <input type="number" id="amount" step="0.01" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" required placeholder="0,00">
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Valor</label>
+                        <div class="flex space-x-2">
+                            <input type="number" id="amount" step="0.01" class="flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm" required placeholder="0,00">
+                            <select id="amount-type" class="w-32 px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                                <option value="total">Valor Total</option>
+                                <option value="parcela">Por Parcela</option>
+                            </select>
+                        </div>
                     </div>
                     <div>
                         <label for="date" class="block text-sm font-medium text-gray-700 mb-1">Data</label>
@@ -108,6 +145,14 @@
                         <label for="installments" class="block text-sm font-medium text-gray-700 mb-1">Parcelas</label>
                         <input type="number" id="installments" min="1" value="1" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
                     </div>
+                </div>
+
+                <!-- NOVO: Checkbox para transação fixa -->
+                <div class="flex items-center">
+                    <input type="checkbox" id="is-fixed" class="h-4 w-4 text-blue-600 border-gray-300 rounded">
+                    <label for="is-fixed" class="ml-2 block text-sm text-gray-700">
+                        Transação Fixa (Recorrente)
+                    </label>
                 </div>
 
                 <!-- Origem/Destino -->
@@ -140,7 +185,7 @@
         </div>
     </main>
 
-    <!-- Modal de Confirmação -->
+    <!-- Modal de Confirmação - Exclusão Simples -->
     <div id="modal-confirm" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-xl shadow-xl w-full max-w-sm">
             <div class="p-5 text-center">
@@ -150,6 +195,31 @@
                 <div class="flex justify-center gap-4">
                     <button id="confirm-btn-no" class="flex-1 py-2 px-4 rounded-md border text-sm font-medium hover:bg-gray-50">Cancelar</button>
                     <button id="confirm-btn-yes" class="flex-1 py-2 px-4 rounded-md bg-red-600 text-white text-sm font-medium hover:bg-red-700">Sim, Excluir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOVO: Modal de Confirmação para Parcelas -->
+    <div id="modal-confirm-installment" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-md">
+            <div class="p-5 text-center">
+                <i data-lucide="alert-triangle" class="w-12 h-12 text-yellow-500 mx-auto mb-3"></i>
+                <h3 id="confirm-installment-title" class="text-lg font-semibold mb-2">Transação Parcelada</h3>
+                <p id="confirm-installment-message" class="text-sm text-gray-600 mb-6">Como deseja excluir esta transação?</p>
+                <div class="space-y-2">
+                    <button id="confirm-installment-single" class="w-full py-2 px-4 rounded-md bg-red-600 text-white text-sm font-medium hover:bg-red-700">
+                        Excluir Apenas Esta Parcela
+                    </button>
+                    <button id="confirm-installment-from-now" class="w-full py-2 px-4 rounded-md bg-orange-600 text-white text-sm font-medium hover:bg-orange-700">
+                        Excluir Deste Mês em Diante
+                    </button>
+                    <button id="confirm-installment-all" class="w-full py-2 px-4 rounded-md bg-red-800 text-white text-sm font-medium hover:bg-red-900">
+                        Excluir Todas as Parcelas
+                    </button>
+                    <button id="confirm-installment-cancel" class="w-full py-2 px-4 rounded-md border text-sm font-medium hover:bg-gray-50 mt-2">
+                        Cancelar
+                    </button>
                 </div>
             </div>
         </div>
@@ -172,8 +242,9 @@
             // Configurar filtros
             setupFilters(state);
             
-            // Configurar modal de confirmação
+            // Configurar modais de confirmação
             setupConfirmationModal(state);
+            setupInstallmentConfirmationModal(state);
         });
         
         function loadState() {
@@ -202,6 +273,8 @@
             const sourceSelect = document.getElementById('source');
             const sourceLabel = document.getElementById('source-label');
             const installmentsInput = document.getElementById('installments');
+            const formContainer = document.getElementById('form-container');
+            const amountTypeSelect = document.getElementById('amount-type');
             
             // Atualizar opções de origem/destino baseado no tipo
             function updateSourceOptions() {
@@ -240,13 +313,31 @@
                 }
             }
             
+            // Atualizar cor do formulário baseado no tipo
+            function updateFormColor() {
+                const type = document.querySelector('input[name="type"]:checked').value;
+                formContainer.className = 'rounded-xl shadow-md p-6 mb-6 transition-all duration-300 ';
+                
+                if (type === 'receita') {
+                    formContainer.classList.add('transaction-type-receita');
+                } else if (type === 'despesa') {
+                    formContainer.classList.add('transaction-type-despesa');
+                } else if (type === 'cartao') {
+                    formContainer.classList.add('transaction-type-cartao');
+                }
+            }
+            
             // Atualizar opções quando o tipo mudar
             typeRadios.forEach(radio => {
-                radio.addEventListener('change', updateSourceOptions);
+                radio.addEventListener('change', () => {
+                    updateSourceOptions();
+                    updateFormColor();
+                });
             });
             
-            // Inicializar opções
+            // Inicializar opções e cor
             updateSourceOptions();
+            updateFormColor();
             
             // Configurar envio do formulário
             form.addEventListener('submit', (e) => {
@@ -254,29 +345,45 @@
                 
                 const type = document.querySelector('input[name="type"]:checked').value;
                 const description = document.getElementById('description').value;
-                const amount = parseFloat(document.getElementById('amount').value);
+                let amount = parseFloat(document.getElementById('amount').value);
+                const amountType = amountTypeSelect.value;
                 const installments = parseInt(document.getElementById('installments').value) || 1;
                 const sourceId = sourceSelect.value;
                 const dateValue = document.getElementById('date').value;
+                const isFixed = document.getElementById('is-fixed').checked;
                 
                 if (!description || isNaN(amount) || amount <= 0 || !sourceId) {
                     showAlert('Erro', 'Por favor, preencha todos os campos corretamente.');
                     return;
                 }
                 
+                // Ajustar o valor baseado no tipo selecionado (total ou por parcela)
+                let installmentAmount, totalAmount;
+                
+                if (amountType === 'total') {
+                    totalAmount = amount;
+                    installmentAmount = parseFloat((amount / installments).toFixed(2));
+                } else {
+                    installmentAmount = amount;
+                    totalAmount = amount * installments;
+                }
+                
                 // Data padrão é hoje se não for informada
                 const startDate = dateValue ? new Date(dateValue + 'T12:00:00') : new Date();
                 
                 const baseDesc = description;
-                const installmentAmount = parseFloat((amount / installments).toFixed(2));
-                const groupId = installments > 1 ? generateId() : null;
+                const groupId = installments > 1 || isFixed ? generateId() : null;
                 
                 // Criar parcelas
                 for (let i = 1; i <= installments; i++) {
                     const transactionDesc = installments > 1 ? `${baseDesc} (${i}/${installments})` : baseDesc;
                     
                     const installmentDate = new Date(startDate);
-                    installmentDate.setMonth(installmentDate.getMonth() + (i - 1));
+                    
+                    // Se for transação fixa, adicionar meses
+                    if (isFixed) {
+                        installmentDate.setMonth(installmentDate.getMonth() + (i - 1));
+                    }
                     
                     state.transactions.push({
                         id: generateId(),
@@ -286,7 +393,10 @@
                         sourceId: sourceId,
                         date: installmentDate.toISOString(),
                         groupId: groupId,
-                        paid: false
+                        paid: false,
+                        isFixed: isFixed,
+                        installmentNumber: i,
+                        totalInstallments: installments
                     });
                 }
                 
@@ -294,10 +404,12 @@
                 saveState(state);
                 renderTransactions(state);
                 
-                // Limpar formulário
-                form.reset();
+                // Limpar formulário (mas manter tipo e conta selecionada)
+                document.getElementById('description').value = '';
+                document.getElementById('amount').value = '';
                 document.getElementById('date').value = '';
-                updateSourceOptions();
+                document.getElementById('installments').value = '1';
+                document.getElementById('is-fixed').checked = false;
                 
                 showAlert('Sucesso', 'Transação adicionada com sucesso!');
             });
@@ -336,22 +448,40 @@
             sortedTransactions.forEach(transaction => {
                 const { sign, color, sourceName } = getTransactionDetails(state, transaction);
                 const isPaid = transaction.type === 'cartao' && transaction.paid;
+                const isFixed = transaction.isFixed;
+                const hasInstallments = transaction.totalInstallments > 1;
+                
+                // Determinar a classe de cor baseada no tipo
+                let typeClass = '';
+                if (transaction.type === 'receita') typeClass = 'transaction-type-receita';
+                else if (transaction.type === 'despesa') typeClass = 'transaction-type-despesa';
+                else if (transaction.type === 'cartao') typeClass = 'transaction-type-cartao';
                 
                 container.innerHTML += `
-                    <div class="flex justify-between items-center py-3 border-b border-gray-100 last:border-b-0 ${isPaid ? 'opacity-50' : ''}">
-                        <div class="flex-1 overflow-hidden mr-2">
-                            <span class="font-medium block truncate ${isPaid ? 'line-through' : ''}">${transaction.description}</span>
-                            <span class="block text-xs text-gray-500">
-                                ${formatDate(transaction.date)} • ${sourceName} ${isPaid ? '(Pago)' : ''}
-                            </span>
-                        </div>
-                        <div class="flex items-center flex-shrink-0">
-                            <span class="font-bold text-lg ${isPaid ? 'text-gray-500' : color} mr-3">
-                                ${sign} ${formatCurrency(transaction.amount)}
-                            </span>
-                            <button data-delete-id="${transaction.id}" class="text-gray-400 hover:text-red-600 transition-colors" title="Excluir transação">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
+                    <div class="p-3 rounded-lg ${typeClass} ${isFixed ? 'fixed-transaction' : ''} ${isPaid ? 'opacity-50' : ''}">
+                        <div class="flex justify-between items-center">
+                            <div class="flex-1 overflow-hidden mr-2">
+                                <div class="flex items-center">
+                                    <span class="font-medium block truncate ${isPaid ? 'line-through' : ''}">${transaction.description}</span>
+                                    ${hasInstallments ? 
+                                        `<span class="ml-2 bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">
+                                            ${transaction.installmentNumber}/${transaction.totalInstallments}
+                                        </span>` : 
+                                        ''
+                                    }
+                                </div>
+                                <span class="block text-xs text-gray-500 mt-1">
+                                    ${formatDate(transaction.date)} • ${sourceName} ${isPaid ? '(Pago)' : ''}
+                                </span>
+                            </div>
+                            <div class="flex items-center flex-shrink-0">
+                                <span class="font-bold text-lg ${isPaid ? 'text-gray-500' : color} mr-3">
+                                    ${sign} ${formatCurrency(transaction.amount)}
+                                </span>
+                                <button data-delete-id="${transaction.id}" class="text-gray-400 hover:text-red-600 transition-colors" title="Excluir transação">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 `;
@@ -363,8 +493,8 @@
                     const transactionId = e.currentTarget.getAttribute('data-delete-id');
                     const transaction = state.transactions.find(t => t.id === transactionId);
                     
-                    if (transaction && transaction.groupId) {
-                        showGroupedDeleteConfirmation(state, transaction);
+                    if (transaction && (transaction.groupId || transaction.isFixed)) {
+                        showInstallmentDeleteConfirmation(state, transaction);
                     } else {
                         showDeleteConfirmation(state, transactionId);
                     }
@@ -472,25 +602,93 @@
             };
         }
         
+        // NOVO: Configurar modal de confirmação para parcelas
+        function setupInstallmentConfirmationModal(state) {
+            const modal = document.getElementById('modal-confirm-installment');
+            const title = document.getElementById('confirm-installment-title');
+            const message = document.getElementById('confirm-installment-message');
+            const btnSingle = document.getElementById('confirm-installment-single');
+            const btnFromNow = document.getElementById('confirm-installment-from-now');
+            const btnAll = document.getElementById('confirm-installment-all');
+            const btnCancel = document.getElementById('confirm-installment-cancel');
+            
+            let currentTransaction = null;
+            
+            btnCancel.addEventListener('click', () => {
+                modal.classList.add('hidden');
+                currentTransaction = null;
+            });
+            
+            btnSingle.addEventListener('click', () => {
+                if (currentTransaction) {
+                    state.transactions = state.transactions.filter(t => t.id !== currentTransaction.id);
+                    saveState(state);
+                    renderTransactions(state, state.transactionFilter);
+                }
+                modal.classList.add('hidden');
+                currentTransaction = null;
+            });
+            
+            btnFromNow.addEventListener('click', () => {
+                if (currentTransaction) {
+                    const transactionDate = new Date(currentTransaction.date);
+                    const currentMonth = transactionDate.getMonth();
+                    const currentYear = transactionDate.getFullYear();
+                    
+                    state.transactions = state.transactions.filter(t => {
+                        // Manter transações que não pertencem ao mesmo grupo
+                        if (t.groupId !== currentTransaction.groupId) return true;
+                        
+                        // Para transações do mesmo grupo, verificar se são do mesmo mês ou anteriores
+                        const tDate = new Date(t.date);
+                        const tMonth = tDate.getMonth();
+                        const tYear = tDate.getFullYear();
+                        
+                        // Manter apenas transações de meses anteriores ao atual
+                        if (tYear < currentYear) return true;
+                        if (tYear === currentYear && tMonth < currentMonth) return true;
+                        
+                        // Excluir transações do mês atual e futuras
+                        return false;
+                    });
+                    
+                    saveState(state);
+                    renderTransactions(state, state.transactionFilter);
+                }
+                modal.classList.add('hidden');
+                currentTransaction = null;
+            });
+            
+            btnAll.addEventListener('click', () => {
+                if (currentTransaction) {
+                    state.transactions = state.transactions.filter(t => t.groupId !== currentTransaction.groupId);
+                    saveState(state);
+                    renderTransactions(state, state.transactionFilter);
+                }
+                modal.classList.add('hidden');
+                currentTransaction = null;
+            });
+            
+            window.showInstallmentDeleteConfirmation = (state, transaction) => {
+                currentTransaction = transaction;
+                title.textContent = 'Transação Parcelada';
+                
+                if (transaction.isFixed) {
+                    message.textContent = 'Esta é uma transação fixa e recorrente. Como deseja excluí-la?';
+                } else {
+                    message.textContent = 'Esta transação faz parte de um grupo parcelado. Como deseja excluí-la?';
+                }
+                
+                modal.classList.remove('hidden');
+            };
+        }
+        
         function showDeleteConfirmation(state, transactionId) {
             showConfirmation(
                 'Excluir Transação',
                 'Tem certeza que deseja excluir esta transação?',
                 () => {
                     state.transactions = state.transactions.filter(t => t.id !== transactionId);
-                    saveState(state);
-                    renderTransactions(state, state.transactionFilter);
-                }
-            );
-        }
-        
-        function showGroupedDeleteConfirmation(state, transaction) {
-            showConfirmation(
-                'Transação Parcelada',
-                'Esta transação faz parte de um grupo parcelado. Deseja excluir apenas esta parcela ou todas as parcelas?',
-                () => {
-                    // Excluir todas as parcelas
-                    state.transactions = state.transactions.filter(t => t.groupId !== transaction.groupId);
                     saveState(state);
                     renderTransactions(state, state.transactionFilter);
                 }
