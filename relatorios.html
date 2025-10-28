@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor Financeiro - Relatórios</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center">
+                <a href="index.html" class="mr-3 text-gray-500 hover:text-blue-600">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                </a>
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Relatórios</h1>
+                    <p class="text-gray-600">Analise seus gastos e receitas</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Menu de Navegação -->
+    <nav class="bg-white shadow-md sticky top-0 z-10">
+        <div class="container mx-auto px-4">
+            <div class="flex overflow-x-auto py-3 space-x-6">
+                <a href="index.html" class="flex flex-col items-center text-gray-500 hover:text-blue-600">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span class="text-xs mt-1">Início</span>
+                </a>
+                <a href="transacoes.html" class="flex flex-col items-center text-gray-500 hover:text-blue-600">
+                    <i data-lucide="dollar-sign" class="w-5 h-5"></i>
+                    <span class="text-xs mt-1">Transações</span>
+                </a>
+                <a href="contas.html" class="flex flex-col items-center text-gray-500 hover:text-blue-600">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <span class="text-xs mt-1">Contas</span>
+                </a>
+                <a href="cartoes.html" class="flex flex-col items-center text-gray-500 hover:text-blue-600">
+                    <i data-lucide="credit-card" class="w-5 h-5"></i>
+                    <span class="text-xs mt-1">Cartões</span>
+                </a>
+                <a href="relatorios.html" class="flex flex-col items-center text-blue-600 border-b-2 border-blue-600 pb-1">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    <span class="text-xs mt-1">Relatórios</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Conteúdo Principal -->
+    <main class="container mx-auto px-4 py-6">
+        <!-- Filtros -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+            <h2 class="text-lg font-semibold mb-4">Filtros</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Período</label>
+                    <select id="period-filter" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                        <option value="current-month">Este Mês</option>
+                        <option value="last-month">Mês Passado</option>
+                        <option value="last-3-months">Últimos 3 Meses</option>
+                        <option value="last-6-months">Últimos 6 Meses</option>
+                        <option value="current-year">Este Ano</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tipo</label>
+                    <select id="type-filter" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                        <option value="all">Todos</option>
+                        <option value="receitas">Apenas Receitas</option>
+                        <option value="despesas">Apenas Despesas</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Categoria</label>
+                    <select id="category-filter" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                        <option value="all">Todas as Categorias</option>
+                        <!-- Categorias serão preenchidas dinamicamente -->
+                    </select>
+                </div>
+            </div>
+            
+            <div class="mt-4 flex justify-end">
+                <button id="apply-filters" class="bg-blue-600 text-white font-medium py-2 px-4 rounded-md hover:bg-blue-700 transition-all flex items-center">
+                    <i data-lucide="filter" class="w-4 h-4 mr-2"></i>
+                    Aplicar Filtros
+                </button>
+            </div>
+        </div>
+
+        <!-- Resumo Financeiro -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="flex items-center mb-4">
+                    <div class="bg-green-100 p-2 rounded-lg mr-3">
+                        <i data-lucide="trending-up" class="w-6 h-6 text-green-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-500">Receitas</h3>
+                        <p id="total-income" class="text-2xl font-bold text-green-600">R$ 0,00</p>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500">No período selecionado</p>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="flex items-center mb-4">
+                    <div class="bg-red-100 p-2 rounded-lg mr-3">
+                        <i data-lucide="trending-down" class="w-6 h-6 text-red-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-500">Despesas</h3>
+                        <p id="total-expenses" class="text-2xl font-bold text-red-600">R$ 0,00</p>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500">No período selecionado</p>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="flex items-center mb-4">
+                    <div class="bg-blue-100 p-2 rounded-lg mr-3">
+                        <i data-lucide="dollar-sign" class="w-6 h-6 text-blue-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-500">Saldo</h3>
+                        <p id="total-balance" class="text-2xl font-bold text-blue-600">R$ 0,00</p>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500">No período selecionado</p>
+            </div>
+        </div>
+
+        <!-- Gráficos -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <!-- Gráfico de Despesas por Categoria -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Despesas por Categoria</h3>
+                <div class="chart-container">
+                    <canvas id="category-chart"></canvas>
+                </div>
+                <p class="text-xs text-gray-500 text-center mt-2">Distribuição das despesas por categoria</p>
+            </div>
+            
+            <!-- Gráfico de Evolução Mensal -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">Evolução Mensal</h3>
+                <div class="chart-container">
+                    <canvas id="monthly-chart"></canvas>
+                </div>
+                <p class="text-xs text-gray-500 text-center mt-2">Comparação entre receitas e despesas</p>
+            </div>
+        </div>
+
+        <!-- Tabela de Transações -->
+        <div class="bg-white rounded-xl shadow-md p-6">
+            <h3 class="text-lg font-semibold mb-4">Transações do Período</h3>
+            
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead>
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Descrição</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Categoria</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Valor</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-table-body" class="divide-y divide-gray-200">
+                        <!-- Transações serão carregadas aqui -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="no-transactions-message" class="text-center py-8 text-gray-500 hidden">
+                <i data-lucide="file-text" class="w-12 h-12 mx-auto mb-2 opacity-50"></i>
+                <p>Nenhuma transação no período selecionado</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Inicializar ícones
+            lucide.createIcons();
+            
+            // Carregar estado
+            const state = loadState();
+            
+            // Inicializar gráficos
+            initCharts();
+            
+            // Aplicar filtros iniciais
+            applyFilters(state);
+            
+            // Configurar eventos dos filtros
+            document.getElementById('apply-filters').addEventListener('click', () => {
+                applyFilters(state);
+            });
+        });
+        
+        function loadState() {
+            const savedState = localStorage.getItem('financeAppV6_state');
+            if (savedState) {
+                return JSON.parse(savedState);
+            }
+            
+            return {
+                accounts: [],
+                cards: [],
+                transactions: [],
+                currentMonth: new Date().toISOString().slice(0, 7),
+                transactionFilter: 'all'
+            };
+        }
+        
+        function applyFilters(state) {
+            const periodFilter = document.getElementById('period-filter').value;
+            const typeFilter = document.getElementById('type-filter').value;
+            
+            // Obter transações filtradas
+            const filteredTransactions = filterTransactions(state, periodFilter, typeFilter);
+            
+            // Atualizar resumo
+            updateSummary(filteredTransactions);
+            
+            // Atualizar gráficos
+            updateCharts(filteredTransactions, state);
+            
+            // Atualizar tabela
+            updateTransactionsTable(filteredTransactions, state);
+        }
+        
+        function filterTransactions(state, periodFilter, typeFilter) {
+            let filtered = [...state.transactions];
+            
+            // Filtrar por período
+            const now = new Date();
+            let startDate;
+            
+            switch (periodFilter) {
+                case 'current-month':
+                    startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                    break;
+                case 'last-month':
+                    startDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                    break;
+                case 'last-3-months':
+                    startDate = new Date(now.getFullYear(), now.getMonth() - 3, 1);
+                    break;
+                case 'last-6-months':
+                    startDate = new Date(now.getFullYear(), now.getMonth() - 6, 1);
+                    break;
+                case 'current-year':
+                    startDate = new Date(now.getFullYear(), 0, 1);
+                    break;
+                default:
+                    startDate = new Date(0); // Desde o início dos tempos
+            }
+            
+            filtered = filtered.filter(transaction => {
+                const transactionDate = new Date(transaction.date);
+                return transactionDate >= startDate;
+            });
+            
+            // Filtrar por tipo
+            if (typeFilter === 'receitas') {
+                filtered = filtered.filter(transaction => transaction.type === 'receita');
+            } else if (typeFilter === 'despesas') {
+                filtered = filtered.filter(transaction => 
+                    transaction.type === 'despesa' || (transaction.type === 'cartao' && !transaction.paid)
+                );
+            }
+            
+            return filtered;
+        }
+        
+        function updateSummary(transactions) {
+            let income = 0;
+            let expenses = 0;
+            
+            transactions.forEach(transaction => {
+                if (transaction.type === 'receita') {
+                    income += transaction.amount;
+                } else if (transaction.type === 'despesa' || (transaction.type === 'cartao' && !transaction.paid)) {
+                    expenses += transaction.amount;
+                }
+            });
+            
+            document.getElementById('total-income').textContent = formatCurrency(income);
+            document.getElementById('total-expenses').textContent = formatCurrency(expenses);
+            document.getElementById('total-balance').textContent = formatCurrency(income - expenses);
+            
+            // Ajustar cor do saldo
+            const balanceElement = document.getElementById('total-balance');
+            const balance = income - expenses;
+            
+            if (balance > 0) {
+                balanceElement.classList.remove('text-red-600', 'text-blue-600');
+                balanceElement.classList.add('text-green-600');
+            } else if (balance < 0) {
+                balanceElement.classList.remove('text-green-600', 'text-blue-600');
+                balanceElement.classList.add('text-red-600');
+            } else {
+                balanceElement.classList.remove('text-green-600', 'text-red-600');
+                balanceElement.classList.add('text-blue-600');
+            }
+        }
+        
+        function initCharts() {
+            // Inicializar gráfico de categorias
+            const categoryCtx = document.getElementById('category-chart').getContext('2d');
+            window.categoryChart = new Chart(categoryCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: [
+                            '#3B82F6', '#10B981', '#EF4444', '#F59E0B', '#8B5CF6',
+                            '#EC4899', '#06B6D4', '#84CC16', '#F97316', '#6366F1'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+            
+            // Inicializar gráfico mensal
+            const monthlyCtx = document.getElementById('monthly-chart').getContext('2d');
+            window.monthlyChart = new Chart(monthlyCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'Receitas',
+                            data: [],
+                            backgroundColor: '#10B981'
+                        },
+                        {
+                            label: 'Despesas',
+                            data: [],
+                            backgroundColor: '#EF4444'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateCharts(transactions, state) {
+            updateCategoryChart(transactions);
+            updateMonthlyChart(transactions);
+        }
+        
+        function updateCategoryChart(transactions) {
+            // Agrupar despesas por categoria (simulação)
+            // Em uma implementação real, você teria categorias definidas
+            const categories = {};
+            
+            transactions.forEach(transaction => {
+                if (transaction.type === 'despesa' || (transaction.type === 'cartao' && !transaction.paid)) {
+                    // Simplificação: usar a primeira palavra da descrição como categoria
+                    const category = transaction.description.split(' ')[0];
+                    
+                    if (!categories[category]) {
+                        categories[category] = 0;
+                    }
+                    
+                    categories[category] += transaction.amount;
+                }
+            });
+            
+            // Ordenar categorias por valor (maior para menor)
+            const sortedCategories = Object.entries(categories)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5); // Top 5 categorias
+            
+            window.categoryChart.data.labels = sortedCategories.map(item => item[0]);
+            window.categoryChart.data.datasets[0].data = sortedCategories.map(item => item[1]);
+            window.categoryChart.update();
+        }
+        
+        function updateMonthlyChart(transactions) {
+            // Agrupar por mês
+            const monthlyData = {};
+            
+            transactions.forEach(transaction => {
+                const date = new Date(transaction.date);
+                const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+                
+                if (!monthlyData[monthKey]) {
+                    monthlyData[monthKey] = { income: 0, expenses: 0 };
+                }
+                
+                if (transaction.type === 'receita') {
+                    monthlyData[monthKey].income += transaction.amount;
+                } else if (transaction.type === 'despesa' || (transaction.type === 'cartao' && !transaction.paid)) {
+                    monthlyData[monthKey].expenses += transaction.amount;
+                }
+            });
+            
+            // Ordenar por mês
+            const sortedMonths = Object.keys(monthlyData).sort();
+            const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 
+                               'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+            
+            const labels = sortedMonths.map(month => {
+                const [year, monthNum] = month.split('-');
+                return `${monthNames[parseInt(monthNum) - 1]}/${year.slice(2)}`;
+            });
+            
+            const incomeData = sortedMonths.map(month => monthlyData[month].income);
+            const expensesData = sortedMonths.map(month => monthlyData[month].expenses);
+            
+            window.monthlyChart.data.labels = labels;
+            window.monthlyChart.data.datasets[0].data = incomeData;
+            window.monthlyChart.data.datasets[1].data = expensesData;
+            window.monthlyChart.update();
+        }
+        
+        function updateTransactionsTable(transactions, state) {
+            const tableBody = document.getElementById('transactions-table-body');
+            const noTransactionsMessage = document.getElementById('no-transactions-message');
+            
+            if (transactions.length === 0) {
+                tableBody.innerHTML = '';
+                noTransactionsMessage.classList.remove('hidden');
+                return;
+            }
+            
+            noTransactionsMessage.classList.add('hidden');
+            
+            // Ordenar por data (mais recente primeiro)
+            const sortedTransactions = [...transactions].sort((a, b) => 
+                new Date(b.date) - new Date(a.date)
+            );
+            
+            tableBody.innerHTML = '';
+            
+            sortedTransactions.forEach(transaction => {
+                const { typeText, typeColor } = getTransactionTypeDetails(transaction);
+                const category = transaction.description.split(' ')[0]; // Simplificação
+                
+                tableBody.innerHTML += `
+                    <tr>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
+                            ${formatDate(transaction.date)}
+                        </td>
+                        <td class="px-4 py-3 text-sm text-gray-900">
+                            ${transaction.description}
+                        </td>
+                        <td class="px-4 py-3 text-sm text-gray-500">
+                            ${category}
+                        </td>
+                        <td class="px-4 py-3 text-sm font-medium ${transaction.type === 'receita' ? 'text-green-600' : 'text-red-600'}">
+                            ${transaction.type === 'receita' ? '+' : '-'} ${formatCurrency(transaction.amount)}
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${typeColor}">
+                                ${typeText}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+        
+        function getTransactionTypeDetails(transaction) {
+            if (transaction.type === 'receita') {
+                return {
+                    typeText: 'Receita',
+                    typeColor: 'bg-green-100 text-green-800'
+                };
+            } else if (transaction.type === 'despesa') {
+                return {
+                    typeText: 'Despesa',
+                    typeColor: 'bg-red-100 text-red-800'
+                };
+            } else if (transaction.type === 'cartao') {
+                return {
+                    typeText: transaction.paid ? 'Cartão (Pago)' : 'Cartão',
+                    typeColor: transaction.paid ? 'bg-gray-100 text-gray-800' : 'bg-blue-100 text-blue-800'
+                };
+            }
+            
+            return {
+                typeText: 'Outro',
+                typeColor: 'bg-gray-100 text-gray-800'
+            };
+        }
+        
+        function formatCurrency(number) {
+            return number.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+        
+        function formatDate(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleDateString('pt-BR');
+        }
+    </script>
+</body>
+</html>

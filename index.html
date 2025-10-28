@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor Financeiro - Início</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .card { transition: transform 0.2s; }
+        .card:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm">
+        <div class="container mx-auto px-4 py-4">
+            <h1 class="text-2xl font-bold text-gray-800">Gestor Financeiro</h1>
+            <p class="text-gray-600">Controle suas finanças de forma simples</p>
+        </div>
+    </header>
+
+    <!-- Menu de Navegação -->
+    <nav class="bg-white shadow-md sticky top-0 z-10">
+        <div class="container mx-auto px-4">
+            <div class="flex overflow-x-auto py-3 space-x-6">
+                <a href="index.html" class="flex flex-col items-center text-blue-600 border-b-2 border-blue-600 pb-1">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span class="text-xs mt-1">Início</span>
+                </a>
+                <a href="transacoes.html" class="flex flex-col items-center text-gray-500 hover:text-blue-600">
+                    <i data-lucide="dollar-sign" class="w-5 h-5"></i>
+                    <span class="text-xs mt-1">Transações</span>
+                </a>
+                <a href="contas.html" class="flex flex-col items-center text-gray-500 hover:text-blue-600">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <span class="text-xs mt-1">Contas</span>
+                </a>
+                <a href="cartoes.html" class="flex flex-col items-center text-gray-500 hover:text-blue-600">
+                    <i data-lucide="credit-card" class="w-5 h-5"></i>
+                    <span class="text-xs mt-1">Cartões</span>
+                </a>
+                <a href="relatorios.html" class="flex flex-col items-center text-gray-500 hover:text-blue-600">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    <span class="text-xs mt-1">Relatórios</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Conteúdo Principal -->
+    <main class="container mx-auto px-4 py-6">
+        <!-- Saldo Total -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-6 card">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold text-gray-700">Saldo Total</h2>
+                <span class="text-sm text-gray-500">Atualizado agora</span>
+            </div>
+            <div id="total-balance" class="text-4xl font-bold text-gray-800 mb-2">R$ 0,00</div>
+            <div class="flex space-x-4 text-sm">
+                <div class="flex items-center text-green-600">
+                    <i data-lucide="trending-up" class="w-4 h-4 mr-1"></i>
+                    <span id="monthly-income">R$ 0,00</span>
+                </div>
+                <div class="flex items-center text-red-600">
+                    <i data-lucide="trending-down" class="w-4 h-4 mr-1"></i>
+                    <span id="monthly-expenses">R$ 0,00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cards de Acesso Rápido -->
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <a href="transacoes.html" class="bg-white rounded-xl shadow-md p-4 card flex flex-col items-center justify-center text-center">
+                <div class="bg-blue-100 p-3 rounded-full mb-3">
+                    <i data-lucide="plus-circle" class="w-6 h-6 text-blue-600"></i>
+                </div>
+                <h3 class="font-medium text-gray-700">Nova Transação</h3>
+                <p class="text-xs text-gray-500 mt-1">Adicione receitas e despesas</p>
+            </a>
+            
+            <a href="contas.html" class="bg-white rounded-xl shadow-md p-4 card flex flex-col items-center justify-center text-center">
+                <div class="bg-green-100 p-3 rounded-full mb-3">
+                    <i data-lucide="wallet" class="w-6 h-6 text-green-600"></i>
+                </div>
+                <h3 class="font-medium text-gray-700">Minhas Contas</h3>
+                <p class="text-xs text-gray-500 mt-1">Gerencie suas contas</p>
+            </a>
+            
+            <a href="cartoes.html" class="bg-white rounded-xl shadow-md p-4 card flex flex-col items-center justify-center text-center">
+                <div class="bg-purple-100 p-3 rounded-full mb-3">
+                    <i data-lucide="credit-card" class="w-6 h-6 text-purple-600"></i>
+                </div>
+                <h3 class="font-medium text-gray-700">Cartões</h3>
+                <p class="text-xs text-gray-500 mt-1">Controle seus cartões</p>
+            </a>
+            
+            <a href="relatorios.html" class="bg-white rounded-xl shadow-md p-4 card flex flex-col items-center justify-center text-center">
+                <div class="bg-orange-100 p-3 rounded-full mb-3">
+                    <i data-lucide="bar-chart-3" class="w-6 h-6 text-orange-600"></i>
+                </div>
+                <h3 class="font-medium text-gray-700">Relatórios</h3>
+                <p class="text-xs text-gray-500 mt-1">Analise seus gastos</p>
+            </a>
+        </div>
+
+        <!-- Resumo Mensal -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold text-gray-700">Resumo do Mês</h2>
+                <div class="flex items-center space-x-2">
+                    <button id="prev-month" class="text-gray-500 hover:text-blue-600">
+                        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                    </button>
+                    <span id="current-month" class="text-sm font-medium">Outubro 2025</span>
+                    <button id="next-month" class="text-gray-500 hover:text-blue-600">
+                        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-3 gap-4">
+                <div class="text-center p-3 rounded-lg bg-green-50">
+                    <p class="text-sm text-green-600 font-medium">Receitas</p>
+                    <p id="monthly-income-total" class="text-xl font-bold text-green-700">R$ 0,00</p>
+                </div>
+                <div class="text-center p-3 rounded-lg bg-red-50">
+                    <p class="text-sm text-red-600 font-medium">Despesas</p>
+                    <p id="monthly-expenses-total" class="text-xl font-bold text-red-700">R$ 0,00</p>
+                </div>
+                <div class="text-center p-3 rounded-lg bg-blue-50">
+                    <p class="text-sm text-blue-600 font-medium">Saldo</p>
+                    <p id="monthly-balance" class="text-xl font-bold text-blue-700">R$ 0,00</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Últimas Transações -->
+        <div class="bg-white rounded-xl shadow-md p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold text-gray-700">Últimas Transações</h2>
+                <a href="transacoes.html" class="text-sm text-blue-600 hover:underline">Ver todas</a>
+            </div>
+            
+            <div id="recent-transactions" class="space-y-3">
+                <div class="text-center py-8 text-gray-500">
+                    <i data-lucide="file-text" class="w-12 h-12 mx-auto mb-2 opacity-50"></i>
+                    <p>Nenhuma transação recente</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Inicializar ícones
+            lucide.createIcons();
+            
+            // Carregar dados do localStorage
+            const savedState = localStorage.getItem('financeAppV6_state');
+            if (savedState) {
+                const state = JSON.parse(savedState);
+                updateDashboard(state);
+            }
+            
+            // Configurar navegação entre meses
+            document.getElementById('prev-month').addEventListener('click', () => changeMonth(-1));
+            document.getElementById('next-month').addEventListener('click', () => changeMonth(1));
+        });
+        
+        function updateDashboard(state) {
+            // Atualizar saldo total
+            const totalBalance = calculateTotalBalance(state);
+            document.getElementById('total-balance').textContent = formatCurrency(totalBalance);
+            
+            // Atualizar resumo mensal
+            updateMonthlySummary(state);
+            
+            // Atualizar últimas transações
+            updateRecentTransactions(state);
+        }
+        
+        function calculateTotalBalance(state) {
+            return state.accounts.reduce((total, account) => {
+                return total + calculateAccountBalance(state, account.id);
+            }, 0);
+        }
+        
+        function calculateAccountBalance(state, accountId) {
+            const account = state.accounts.find(a => a.id === accountId);
+            if (!account) return 0;
+            
+            let balance = account.balance;
+            
+            state.transactions.forEach(transaction => {
+                if (transaction.sourceId === accountId) {
+                    if (transaction.type === 'receita') balance += transaction.amount;
+                    if (transaction.type === 'despesa') balance -= transaction.amount;
+                }
+            });
+            
+            return balance;
+        }
+        
+        function updateMonthlySummary(state) {
+            const currentMonth = state.currentMonth || new Date().toISOString().slice(0, 7);
+            const [year, month] = currentMonth.split('-');
+            const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 
+                               'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+            
+            document.getElementById('current-month').textContent = `${monthNames[parseInt(month) - 1]} ${year}`;
+            
+            // Calcular totais do mês
+            let income = 0;
+            let expenses = 0;
+            
+            state.transactions.forEach(transaction => {
+                if (transaction.date.startsWith(currentMonth)) {
+                    if (transaction.type === 'receita') income += transaction.amount;
+                    if (transaction.type === 'despesa') expenses += transaction.amount;
+                    if (transaction.type === 'cartao' && !transaction.paid) expenses += transaction.amount;
+                }
+            });
+            
+            document.getElementById('monthly-income').textContent = formatCurrency(income);
+            document.getElementById('monthly-income-total').textContent = formatCurrency(income);
+            document.getElementById('monthly-expenses').textContent = formatCurrency(expenses);
+            document.getElementById('monthly-expenses-total').textContent = formatCurrency(expenses);
+            document.getElementById('monthly-balance').textContent = formatCurrency(income - expenses);
+        }
+        
+        function updateRecentTransactions(state) {
+            const container = document.getElementById('recent-transactions');
+            
+            if (state.transactions.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-gray-500">
+                        <i data-lucide="file-text" class="w-12 h-12 mx-auto mb-2 opacity-50"></i>
+                        <p>Nenhuma transação recente</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Ordenar transações por data (mais recentes primeiro)
+            const sortedTransactions = [...state.transactions].sort((a, b) => 
+                new Date(b.date) - new Date(a.date)
+            ).slice(0, 5); // Pegar apenas as 5 mais recentes
+            
+            container.innerHTML = '';
+            
+            sortedTransactions.forEach(transaction => {
+                const { sign, color, sourceName } = getTransactionDetails(state, transaction);
+                
+                container.innerHTML += `
+                    <div class="flex justify-between items-center py-2 border-b border-gray-100 last:border-b-0">
+                        <div class="flex-1 overflow-hidden">
+                            <span class="font-medium block truncate">${transaction.description}</span>
+                            <span class="block text-xs text-gray-500">
+                                ${formatDate(transaction.date)} • ${sourceName}
+                            </span>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <span class="font-bold ${color}">
+                                ${sign} ${formatCurrency(transaction.amount)}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            lucide.createIcons();
+        }
+        
+        function getTransactionDetails(state, transaction) {
+            let sign = '', color = 'text-gray-800', sourceName = '';
+            
+            if (transaction.type === 'receita') {
+                sign = '+';
+                color = 'text-green-600';
+                const account = state.accounts.find(a => a.id === transaction.sourceId);
+                sourceName = account ? account.name : 'Conta';
+            } else if (transaction.type === 'despesa') {
+                sign = '-';
+                color = 'text-red-600';
+                const account = state.accounts.find(a => a.id === transaction.sourceId);
+                sourceName = account ? account.name : 'Conta';
+            } else if (transaction.type === 'cartao') {
+                sign = '-';
+                color = transaction.paid ? 'text-gray-500' : 'text-blue-600';
+                const card = state.cards.find(c => c.id === transaction.sourceId);
+                sourceName = card ? card.name : 'Cartão';
+            }
+            
+            return { sign, color, sourceName };
+        }
+        
+        function changeMonth(direction) {
+            // Esta funcionalidade será implementada quando o usuário clicar
+            // e mudará o mês visualizado no resumo
+            alert('Funcionalidade de navegação entre meses será implementada na próxima versão');
+        }
+        
+        function formatCurrency(number) {
+            return number.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+        
+        function formatDate(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+        }
+    </script>
+</body>
+</html>
